@@ -1,0 +1,41 @@
+# Cinquanta hertz
+
+Gioco horror 3D in prima persona per browser, pensato per il telefono e ispirato all'immaginario delle backrooms.
+
+**[Gioca](https://its-me-mayday.github.io/50-hertz/)** (meglio con le cuffie)
+
+> Contiene luci tremolanti e spaventi improvvisi. Dal menu di pausa si possono ridurre i lampeggi.
+
+## I livelli
+
+| Livello | Obiettivo | Regola |
+| --- | --- | --- |
+| Primo piano | Tre fusibili, seguendo i cavi arancioni | Lui sente i passi e vede la tua luce |
+| Piano meno uno | Tre valvole, seguendo i tubi verdi | Lui nuota: guarda le increspature |
+| Lunedì mattina | Tre timbrature, seguendo i cavi blu | Si muove solo quando non lo guardi |
+
+La mappa cambia a ogni partita.
+
+## Comandi
+
+| Azione | Telefono | Tastiera e mouse |
+| --- | --- | --- |
+| Camminare | Pollice sinistro | WASD |
+| Correre | Levetta a fondo corsa | Maiusc |
+| Andare piano | Levetta a metà | C |
+| Guardare | Pollice destro | Mouse |
+| Agire | Pulsante giallo | E |
+| Luce | Luce | F |
+| Trattenere il respiro | Trattieni il respiro | Spazio |
+
+## Sviluppo
+
+Tutto il gioco è in `index.html`, senza passaggi di build. Usa [three.js](https://threejs.org) 0.160 da CDN; texture, modelli e suoni sono generati dal codice.
+
+```sh
+python3 -m http.server 8000
+```
+
+- L'equilibrio del gioco si regola in `CFG` e `LEVELS`, all'inizio dello script.
+- Dalla console, `GAME` permette di avanzare la simulazione a mano (`GAME.hold = true`, `GAME.step(1/30)`, `GAME.setLevel(3)`).
+- Impostazioni, tempi migliori e numero di tentativi restano nel `localStorage` del browser.
