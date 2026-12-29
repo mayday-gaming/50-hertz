@@ -15,7 +15,7 @@ Gioco horror 3D in prima persona per browser, pensato per il telefono e ispirato
 | Lunedì mattina | Tre timbrature, seguendo i cavi blu | Si muove solo quando non lo guardi |
 | Ultimo corridoio | Arrivare in fondo | Continua a camminare |
 
-La mappa cambia a ogni partita. Nei primi tre livelli sono nascoste sei cassette (due per livello): si riconoscono dal fruscio e dalla lucina rossa, e restano salvate tra una partita e l'altra. Trovarle tutte cambia il finale.
+La mappa cambia a ogni partita. In giro ci sono specchi veri: di solito riflettono solo te. Nei primi tre livelli sono nascoste sei cassette (due per livello): si riconoscono dal fruscio e dalla lucina rossa, e restano salvate tra una partita e l'altra. Trovarle tutte cambia il finale.
 
 ## Comandi
 
@@ -28,6 +28,10 @@ La mappa cambia a ogni partita. Nei primi tre livelli sono nascoste sei cassette
 | Agire | Pulsante giallo | E |
 | Luce | Luce | F |
 | Trattenere il respiro | Trattieni il respiro | Spazio |
+| Pausa | Pulsante in alto a destra | P o Esc |
+| Mostrare o nascondere i tasti | | H |
+
+Con il mouse agganciato, il clic sinistro agisce e il destro accende la luce. I comandi mostrati si adattano da soli a quelli che usi.
 
 ## Sviluppo
 
