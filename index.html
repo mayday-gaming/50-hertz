@@ -606,14 +606,31 @@ let vmScene,vm,arm,fing=[],items={};const HP={x:-.2,y:-.62,z:-.36,rx:.4,ry:0,rz:
 function buildHands(){
   vmScene=new T3.Scene;vm=new T3.Group;arm=new T3.Group;vmScene.add(vm);vm.add(arm);
   const skin=[1.2,.97,.8],cloth=[.34,.38,.46],I=new T3.Matrix4,fw=new T3.Matrix4().makeRotationX(-Math.PI/2),bk=new T3.Matrix4().makeRotationX(Math.PI/2),put=(to,fn)=>{const q=new Geo;fn(q);const m=q.mesh(mats.flesh);m.frustumCulled=false;to.add(m);return m};
-  put(arm,q=>{q.put(loft([[0,-.012,0,.02,.016],[0,.012,0,.031,.021],[0,.05,0,.043,.019],[0,.084,0,.044,.016],[0,.098,0,.036,.011]],16),fw,skin);q.put(loft([[0,-.02,0,.027,.021],[0,.05,0,.029,.023],[0,.1,0,.033,.028]],14),bk,skin);
-    q.put(loft([[0,.062,0,.036,.03],[0,.066,0,.045,.039],[0,.085,0,.046,.04],[0,.1,0,.043,.038],[0,.22,.004,.05,.046],[0,.3,-.003,.055,.05],[0,.62,0,.066,.062]],16,.05),bk,cloth);q.put(new T3.SphereGeometry(.006,6,5),new T3.Matrix4().makeTranslation(.03,.034,.08),[.8,.8,.75]);
-    for(let i=0;i<4;i++)q.put(loft([[(i-1.5)*.013,0,.016,.003,.003],[(i-1.5)*.021,.08,.0145,.0035,.003]],5),fw,skin)}); // tendini
-  const bone=(to,l,r0,r1,nail)=>{const g=new T3.Group;to.add(g);put(g,q=>{q.put(loft([[0,-r0*.5,0,r0*.5,r0*.5],[0,0,0,r0*1.06,r0],[0,l*.5,0,(r0+r1)*.47,(r0+r1)*.46],[0,l*.95,0,r1*1.05,r1],[0,l+r1*.6,0,r1*.55,r1*.5]],10),fw,skin);if(nail)q.box(0,r1*.82,-l*.72,r1*1.25,.002,l*.5,[1.45,1.2,1.05])});return g};
-  for(let i=0;i<5;i++){const th=i==4,k=th?[1.05,1.1,.95]:[[.86,1,.95,.76][i]*1.02,1,1],r=th?.0125:[.0092,.0102,.01,.0092][i],ls=th?[.036,.027,.021]:[.045,.029,.023].map(a=>a*k[0]);const a=bone(arm,ls[0],r,r*.92),b=bone(a,ls[1],r*.92,r*.85),c=bone(b,ls[2],r*.86,r*.7,true);
-    a.position.set(th?.036:(1.5-i)*.0215,th?-.007:-.001,th?-.022:-.088+Math.abs(i-1.3)*.004);b.position.z=-ls[0];c.position.z=-ls[1];if(th)a.rotation.set(-.25,-.62,.5);else a.rotation.y=(i-1.5)*.05;fing.push([a,b,c,th])}
+  // mezzo guanto da lavoro: tessuto scuro, palmo e nocche in cuoio, polpastrelli scoperti
+  const felt=[.27,.28,.31],hide=[.62,.42,.24],seam=[.13,.13,.14],at=(x,y,z)=>new T3.Matrix4().makeTranslation(x,y,z);
+  put(arm,q=>{q.put(loft([[0,-.02,0,.029,.024],[0,-.005,0,.029,.024],[0,.012,0,.034,.0235],[0,.04,0,.043,.0225],[0,.07,0,.0465,.0205],[0,.088,0,.0455,.0175],[0,.099,0,.038,.012]],24,.015),fw,felt);
+    q.put(loft([[.004,.006,-.0085,.012,.006],[.004,.03,-.0105,.03,.0115],[.002,.065,-.0095,.0385,.0105],[0,.092,-.006,.036,.008]],16),fw,hide);
+    q.put(new T3.SphereGeometry(1,14,10).applyMatrix4(new T3.Matrix4().makeScale(.018,.0145,.028)),at(.026,-.0075,-.032),hide); // eminenza del pollice
+    q.put(loft([[0,-.02,0,.0268,.0215],[0,.06,0,.0285,.0225],[0,.12,0,.033,.028]],16),bk,skin);
+    q.put(loft([[0,-.012,0,.031,.0262],[0,-.006,0,.0335,.0285],[0,.034,0,.0335,.0282],[0,.041,0,.0305,.0255]],22),bk,felt);q.box(.004,.0285,.014,.05,.004,.022,hide);q.box(.021,.0308,.014,.014,.003,.024,seam);
+    for(const z of[-.004,.03])q.put(loft([[0,-z-.0012,0,.0342,.0291],[0,-z+.0012,0,.0342,.0291]],22),fw,seam);
+    q.put(loft([[0,.062,0,.036,.03],[0,.066,0,.045,.039],[0,.085,0,.046,.04],[0,.1,0,.043,.038],[0,.22,.004,.05,.046],[0,.3,-.003,.055,.05],[0,.62,0,.066,.062]],20,.04),bk,cloth);q.put(new T3.SphereGeometry(.006,8,6),at(.03,.034,.08),[.8,.8,.75]);
+    for(let i=0;i<4;i++)q.put(new T3.SphereGeometry(1,12,8).applyMatrix4(new T3.Matrix4().makeScale(.0098,.0055,.0135)),at((1.5-i)*.0215,.0145,-.083+Math.abs(i-1.3)*.004),hide);
+    for(let i=0;i<3;i++)q.box((1-i)*.0215,.0195,-.052,.0016,.0014,.036,seam)});
+  const bone=(to,l,r0,r1,o={})=>{const g=new T3.Group;to.add(g);put(g,q=>{const cov=o.cover??0,n=13,rs=[[0,-r0*.55,0,r0*.45,r0*.45]];
+      for(let i=0;i<=n;i++){const t=i/n,k=1+.07*Math.exp(-((t-.02)**2)/.012)+.05*Math.exp(-((t-1)**2)/.02)-.045*Math.sin(t*Math.PI);rs.push([0,l*t,-r0*.05*Math.sin(t*Math.PI),lerp(r0,r1,t)*k,lerp(r0,r1,t)*k*.95])}
+      if(o.tip)rs.push([0,l+r1*.45,-r1*.06,r1*.82,r1*.72],[0,l+r1*.8,-r1*.1,r1*.45,r1*.38],[0,l+r1*.93,-r1*.1,r1*.08,r1*.08]);else rs.push([0,l+r1*.6,0,r1*.5,r1*.5]);q.put(loft(rs,14),fw,skin);
+      if(cov){const c=l*cov,e=lerp(r0,r1,cov);q.put(loft([[0,-r0*.6,0,r0*.6,r0*.6],[0,-r0*.1,0,r0*1.2,r0*1.17],[0,c*.5,0,(r0+e)*.5*1.13,(r0+e)*.5*1.12],[0,c-.0022,0,e*1.17,e*1.16],...(cov<1?[[0,c-.0016,0,e*1.27,e*1.25],[0,c+.0012,0,e*1.27,e*1.25],[0,c+.0016,0,e*.98,e*.96]]:[[0,c+e*.5,0,e*.6,e*.6]])],16),fw,felt)}
+      if(o.tip){q.put(loft([[0,l*.5,r1*.52,r1*.35,r1*.3],[0,l*.62,r1*.6,r1*.62,r1*.36],[0,l*.95,r1*.55,r1*.64,r1*.38],[0,l+r1*.55,r1*.36,r1*.5,r1*.3],[0,l+r1*.8,r1*.2,r1*.15,r1*.1]],10),fw,[1.5,1.24,1.08])}});return g};
+  for(let i=0;i<5;i++){const th=i==4,k=[.88,1,.95,.78][i],R=th?.0118:[.0092,.0099,.0096,.0084][i],ls=th?[.036,.03,.022]:[.043*k,.027*k,.02*k];
+    const a=bone(arm,ls[0],R*1.04,R*.98,{cover:1}),b=bone(a,ls[1],R*.97,R*.9,{cover:th?.35:.42}),c=bone(b,ls[2],R*.89,R*.78,{tip:1});
+    a.position.set(th?.033:(1.5-i)*.0215,th?-.009:-.001,th?-.03:-.09+Math.abs(i-1.3)*.004);b.position.z=-ls[0];c.position.z=-ls[1];if(th)a.rotation.set(-.25,-.62,.5);else a.rotation.y=(i-1.5)*.05;fing.push([a,b,c,th])}
   const it=(n,fn)=>{const g=new T3.Group;put(g,fn);arm.add(g);g.visible=false;items[n]=g};
-  it('light',q=>{q.box(0,-.034,-.055,.036,.036,.2,[.22,.22,.24]);for(let i=0;i<4;i++)q.box(0,-.034,-.02-i*.03,.039,.039,.006,[.12,.12,.13]);q.box(0,-.034,-.175,.054,.054,.05,[.3,.3,.32]);q.box(0,-.034,-.202,.046,.046,.006,[1.4,1.35,1.1],1)});
+  it('light',q=>{const ax=new T3.Matrix4().makeTranslation(0,-.0285,-.094).multiply(new T3.Matrix4().makeRotationZ(Math.PI/2)),m=[.3,.31,.34],d=[.13,.13,.14];// verso -x: la lente
+    q.put(loft([[0,-.062,0,.002,.002],[0,-.062,0,.0145,.0145],[0,-.057,0,.0165,.0165],[0,.062,0,.0165,.0165],[0,.07,0,.018,.018],[0,.084,0,.0262,.0262],[0,.112,0,.0275,.0275],[0,.114,0,.0245,.0245],[0,.109,0,.0225,.0225]],24),ax,m);
+    for(let i=0;i<9;i++)q.put(loft([[0,-.05+i*.0115,0,.0165,.0165],[0,-.0485+i*.0115,0,.0177,.0177],[0,-.0445+i*.0115,0,.0177,.0177],[0,-.043+i*.0115,0,.0165,.0165]],20),ax,d);
+    for(let i=0;i<3;i++)q.put(loft([[0,.089+i*.007,0,.0272,.0272],[0,.0905+i*.007,0,.0286,.0286],[0,.093+i*.007,0,.0272,.0272]],24),ax,d);
+    q.put(loft([[0,.108,0,.0225,.0225],[0,.1085,0,.001,.001]],20),ax,[1.4,1.35,1.1],1);q.put(new T3.SphereGeometry(.0062,8,6),new T3.Matrix4().makeTranslation(-.062,-.0105,-.094),[.75,.12,.08])});
   it('fuse',q=>{q.box(0,-.034,-.07,.13,.034,.034,[.95,.72,.25],.3);for(const s of[-1,1])q.box(s*.072,-.034,-.07,.026,.042,.042,[1,1,.95],.06)});
   it('tape',q=>tapeGeo(q,new T3.Matrix4().makeTranslation(0,-.04,-.08)));
   it('card',q=>{q.box(0,-.02,-.15,.085,.004,.17,[1.3,1.2,.85],.06);for(let i=0;i<5;i++)q.box(0,-.017,-.1-i*.024,.066,.002,.003,[.2,.18,.15])});
@@ -622,7 +639,7 @@ function buildHands(){
 }
 const tapeGeo=(q,m)=>{q.box(0,0,0,.188,.026,.104,[.09,.09,.1],0,m);q.box(0,.0135,.004,.13,.002,.06,[1.2,1.12,.85],.4,m);for(const s of[-1,1])q.box(s*.034,.015,.004,.03,.001,.03,[.05,.05,.05],0,m);q.box(0,.0148,-.018,.1,.001,.005,[.5,.08,.05],.1,m)};
 function hands(dt){
-  const d=E.on&&lvl!=4?hyp(E.x-P.x,E.z-P.z):99,run=P.v>3.6&&!P.hide,b=P.bob;const ty=Math.tan(camera.fov*Math.PI/360)*.42,ry0=-ty*.74,rx0=-Math.min(.29,ty*camera.aspect*.56),wk=clamp(P.v/CFG.walk,0,1);let q={x:rx0+Math.sin(b)*.016*wk,y:ry0+Math.abs(Math.cos(b))*.022*wk,z:-.42-Math.cos(b)*.035*wk,rx:.62+Math.cos(b)*.12*wk,ry:-.2,rz:.38,c:.34+.12*wk},it='',r=9;if(P.torch&&!P.hide){it='light';q.rx=.12+Math.cos(b)*.05*wk;q.ry=-.16;q.rz=.12;q.c=.9;q.y+=.02}const shake=opt.calm?0:clamp(1-d/9,0,1)*.006;
+  const d=E.on&&lvl!=4?hyp(E.x-P.x,E.z-P.z):99,run=P.v>3.6&&!P.hide,b=P.bob;const ty=Math.tan(camera.fov*Math.PI/360)*.42,ry0=-ty*.74,rx0=-Math.min(.29,ty*camera.aspect*.56),wk=clamp(P.v/CFG.walk,0,1);let q={x:rx0+Math.sin(b)*.016*wk,y:ry0+Math.abs(Math.cos(b))*.022*wk,z:-.42-Math.cos(b)*.035*wk,rx:.62+Math.cos(b)*.12*wk,ry:-.2,rz:.38,c:.34+.12*wk},it='',r=9;if(P.torch&&!P.hide){it='light';q.rx=1.5+Math.cos(b)*.05*wk;q.ry=-.42;q.rz=1.62;q.c=1;q.x*=1.02;q.y=ry0*.8+Math.abs(Math.cos(b))*.018*wk;q.z=-.41}const shake=opt.calm?0:clamp(1-d/9,0,1)*.006;
   if(run&&!P.torch)q={x:rx0+Math.sin(b)*.03,y:ry0+.02+Math.cos(b)*.09,z:-.4-Math.cos(b)*.06,rx:.7+Math.cos(b)*.35,ry:.15,rz:.9,c:.72};
   if(P.tr){q={x:-.03,y:-.13,z:-.5,rx:.35,ry:-.1,rz:.25,c:P.tr.t<P.tr.d*.4?.75:.25};r=14}
   else if(P.hide&&P.holding){q={x:-.01,y:-.235,z:-.19,rx:.95,ry:.5,rz:-.5,c:.38};r=11}
@@ -639,7 +656,7 @@ function hands(dt){
   // la mano insegue la testa con un filo di ritardo
   const dy=(P.yaw-HP.yaw+Math.PI*3)%(Math.PI*2)-Math.PI,dp=P.pitch-HP.pitch;HP.yaw=P.yaw;HP.pitch=P.pitch;HP.sx=lerp(HP.sx+clamp(dy*.25,-.05,.05),0,1-Math.exp(-dt*9));HP.sy=lerp(HP.sy-clamp(dp*.25,-.05,.05),0,1-Math.exp(-dt*9));
   const j=n=>shake*(Math.sin(time*n)+Math.sin(time*n*1.7+1));arm.position.set(HP.x+HP.sx+j(31),HP.y+HP.sy+Math.sin(time*1.7)*.004+Math.sin(b*2)*.006*clamp(P.v,0,1)+j(37),HP.z);arm.rotation.set(HP.rx+j(29)*2,HP.ry,HP.rz+j(23)*2);
-  fing.forEach(([a,b2,c2,th],i)=>{const c=clamp(HP.c+Math.sin(time*1.3+i*1.4)*.03+j(41+i*3)*5,0,1);if(th){a.rotation.x=-.25-c*.35;b2.rotation.x=-c*.55;c2.rotation.x=-c*.7}else{a.rotation.x=.12-c*1.15;b2.rotation.x=-.08-c*1.45;c2.rotation.x=-.05-c*.95}});
+  fing.forEach(([a,b2,c2,th],i)=>{const c=clamp(HP.c+Math.sin(time*1.3+i*1.4)*.03+j(41+i*3)*5,0,1);if(th){const g=HP.grip=lerp(HP.grip||0,HP.it=='light'?1:0,.3),m=(p,q)=>lerp(p,q,g);a.rotation.set(m(-.25-c*.35,-.72),m(-.62,.3),m(.5,-.95));b2.rotation.x=m(-c*.55,-.5);c2.rotation.x=m(-c*.7,-.45)}else{a.rotation.x=.12-c*1.3;b2.rotation.x=-.08-c*1.5;c2.rotation.x=-.05-c*.85}});
   if(it!=HP.it&&(now||HP.y<-ty*1.45||P.work||P.tr||P.hide||lvl!=HP.lvl)){HP.it=it;HP.lvl=lvl}for(const n in items)items[n].visible=n==HP.it;
   vm.position.copy(camera.position);vm.quaternion.copy(camera.quaternion);vm.visible=mode=='play'&&(HP.y>-.6);
 }
@@ -728,7 +745,7 @@ function double(){
     q.put(loft([[0,-.035,.108,.012,.012],[0,.0,.106,.009,.01],[0,.028,.098,.006,.006]],7),I,skin);q.box(0,-.066,.096,.04,.006,.008,[.6,.32,.28]);
     for(const s of[-1,1]){q.put(new T3.SphereGeometry(.0105,8,6),new T3.Matrix4().makeTranslation(s*.031,.022,.09),[1.5,1.5,1.45]);q.put(new T3.SphereGeometry(.0058,7,5),new T3.Matrix4().makeTranslation(s*.031,.022,.0975),[.08,.06,.05]);q.box(s*.032,.045,.098,.034,.006,.008,[.12,.085,.055]);q.box(s*.032,.0325,.0965,.026,.006,.01,skin);q.put(new T3.SphereGeometry(.018,8,6).applyMatrix4(new T3.Matrix4().makeScale(.5,1.2,.8)),new T3.Matrix4().makeTranslation(s*.083,-.005,-.005),skin)}},hd);
   const bone=(l,a,b,c)=>put(q=>q.put(loft([[0,.02,0,a*.5,a*.5],[0,0,0,a,a],[0,-l*.5,0,(a+b)/2*1.04,(a+b)/2*1.04],[0,-l,0,b,b],[0,-l-.015,0,b*.5,b*.5]],12,.03),I,c));
-  const fist=()=>put(q=>{q.put(loft([[0,.02,0,.024,.02],[0,-.03,0,.036,.02],[0,-.08,.004,.036,.018],[0,-.1,.006,.02,.012]],10),I,skin);for(let i=0;i<4;i++)q.put(loft([[(i-1.5)*.018,-.085,.004,.0085,.009],[(i-1.5)*.018,-.12,.014,.008,.008],[(i-1.5)*.018,-.145,.034,.006,.006]],7),I,skin);q.put(loft([[.034,-.03,.005,.01,.01],[.048,-.075,.02,.008,.008]],7),I,skin)});
+  const fist=()=>put(q=>{q.put(loft([[0,.02,0,.024,.02],[0,-.03,0,.036,.02],[0,-.08,.004,.036,.018],[0,-.1,.006,.02,.012]],10),I,[.27,.28,.31]);for(let i=0;i<4;i++)q.put(loft([[(i-1.5)*.018,-.085,.004,.0085,.009],[(i-1.5)*.018,-.12,.014,.008,.008],[(i-1.5)*.018,-.145,.034,.006,.006]],7),I,skin);q.put(loft([[.034,-.03,.005,.01,.01],[.048,-.075,.02,.008,.008]],7),I,skin)});
   const limbs=[-1,1].flatMap(s=>[{s,a:bone(.45,.082,.06,pants),b:bone(.44,.058,.044,pants),e:put(q=>{q.box(0,-.03,.05,.09,.075,.25,shoe);q.box(0,-.068,.052,.094,.016,.262,[.3,.28,.25])})},{s,arm:true,a:bone(.3,.056,.046,coat),b:bone(.28,.044,.035,coat),e:fist()}]);
   const cam=put(q=>{q.box(0,0,0,.1,.12,.25,[.13,.13,.14]);q.box(0,.005,.145,.072,.072,.05,[.05,.05,.06]);q.box(0,.005,.172,.05,.05,.006,[.2,.3,.45],.05);q.box(.034,.045,.127,.012,.012,.01,[1,.08,.04],1.6);q.box(.055,.01,-.02,.012,.07,.12,[.3,.26,.2]);q.box(0,.075,-.01,.03,.02,.16,[.1,.1,.1])});cam.position.set(-.035,1.665,.24);
   const lite=put(q=>{q.box(0,-.09,.07,.034,.034,.17,[.2,.2,.2]);q.box(0,-.09,.165,.05,.05,.03,[1.4,1.35,1.1],.8)},limbs[3].e);
