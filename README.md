@@ -13,8 +13,9 @@ Gioco horror 3D in prima persona per browser, pensato per il telefono e ispirato
 | Primo piano | Tre fusibili, seguendo i cavi arancioni | Lui sente i passi e vede la tua luce |
 | Piano meno uno | Tre valvole, seguendo i tubi verdi | Lui nuota: guarda le increspature |
 | Lunedì mattina | Tre timbrature, seguendo i cavi blu | Si muove solo quando non lo guardi |
+| Ultimo corridoio | Arrivare in fondo | Continua a camminare |
 
-La mappa cambia a ogni partita.
+La mappa cambia a ogni partita. Nei primi tre livelli sono nascoste sei cassette (due per livello): si riconoscono dal fruscio e dalla lucina rossa, e restano salvate tra una partita e l'altra. Trovarle tutte cambia il finale.
 
 ## Comandi
 
@@ -38,4 +39,5 @@ python3 -m http.server 8000
 
 - L'equilibrio del gioco si regola in `CFG` e `LEVELS`, all'inizio dello script.
 - Dalla console, `GAME` permette di avanzare la simulazione a mano (`GAME.hold = true`, `GAME.step(1/30)`, `GAME.setLevel(3)`).
-- Impostazioni, tempi migliori e numero di tentativi restano nel `localStorage` del browser.
+- Aprendo la pagina con `#prova` in fondo all'indirizzo, il menu mostra l'ultimo corridoio e il secondo finale senza doverli sbloccare.
+- Impostazioni, tempi migliori, cassette e numero di tentativi restano nel `localStorage` del browser.
